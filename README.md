@@ -148,6 +148,8 @@ springboot3-skill/
 ├── SKILL.md                                # 🎯 主 skill（vibecoding 调度器）
 ├── README.md                               # 本文件
 ├── .gitignore
+├── docs/                                   # 额外文档
+│   └── integration-with-mylangchain4j-skills.md   # 与 mylangchain4j-skills 协同指南
 └── skills/                                 # 4 主子 + 1 鉴权外挂
     ├── springboot3-quickstart/             # 🟢 ① 初始化项目
     │   └── SKILL.md
@@ -191,6 +193,33 @@ springboot3-skill/
 4. **按领域分包** — `customer/order/...` 而非 `controller/service/...`
 5. **防错优先于性能** — 10 大防错点 + 抗合理化表 = 防止初级开发者"能跑就行"烂代码
 6. **生产级细节** — 密码 BCrypt、Token 轮换、虚拟线程、日志切割、HEALTHCHECK（wget 而非 curl）
+
+---
+
+## 🤝 协同 Skill（与 mylangchain4j-skills 完美互补）
+
+**好消息**：本 Skill 包可与你的另一个 LangChain4j Skill 套件 **mylangchain4j-skills**（[GitHub](https://github.com/meisijiya/mylangchain4j-skills)）**完美协同**！
+
+| 关注点 | springboot3-skill（业务骨） | mylangchain4j-skills（AI 魂） |
+|--------|---------------------------|------------------------------|
+| **项目骨架 + CRUD** | ✅ | ❌ |
+| **鉴权 + 部署 + 调试** | ✅ | ❌ |
+| **LLM 调用（@AiService）** | ❌ | ✅ |
+| **RAG / Tools / Memory / Agent** | ❌ | ✅ |
+| **高并发（虚拟线程）** | ⚠️ 基础 | ✅ 专章 |
+
+| 维度 | 对齐 |
+|------|------|
+| Java | 21+ ✅ |
+| Spring Boot | 3.5+ ✅ |
+| Maven | 3.9+ ✅ |
+| 目标用户 | Java 初级 / 在校生 ✅ |
+| TDD 流程 | RED-GREEN-REFACTOR ✅ |
+| AI 工具 | OpenCode / Claude Code ✅ |
+
+**典型协同场景**：AI 客服机器人、企业知识库 RAG、AI 增强 CRM、AI Agent 自动化、AI 实时聊天（高并发）。
+
+📖 详细协同指南（统一 pom.xml 模板、生命周期分析、潜在冲突点）见 [`docs/integration-with-mylangchain4j-skills.md`](docs/integration-with-mylangchain4j-skills.md)。
 
 ---
 
@@ -246,6 +275,14 @@ springboot3-skill/
 - 引入 Java 17 / Spring Boot 2.x 兼容（破坏设计）
 - 微服务全套集成（违反"最小可运行"原则）
 - 大型 ORM（如 Hibernate 全套）性能优化（超出 Skill 范围）
+
+### 🌟 协同贡献（与 [mylangchain4j-skills](https://github.com/meisijiya/mylangchain4j-skills)）
+
+| 优先级 | 方向 | 说明 |
+|--------|------|------|
+| ⭐⭐⭐ | **AI 增强端到端示例** | 跑通"AI 增强 CRM"，验证两 skill 协同 |
+| ⭐⭐⭐ | **统一 pom.xml 模板** | Spring Boot BOM + langchain4j BOM + MyBatis-Plus 合并 |
+| ⭐⭐ | **协同 README 章节** | 互相在 README 加"与 XX skill 协同使用"小节 |
 
 ---
 
