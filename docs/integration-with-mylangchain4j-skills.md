@@ -290,3 +290,138 @@ cp -r mylangchain4j-skills/.agents/skills/* ~/.agents/skills/
 ---
 
 > **本节为协同初稿**，等 LangChain4j 版本对齐 subagent 回来后**精确化依赖版本号和潜在风险**。详见末尾 TODO。
+
+---
+
+## 🚀 5 步快速上手（30 分钟跑通 AI 增强 CRM Demo）
+
+### Step 1：准备 Skill 目录（2 分钟）
+
+```bash
+# 1. 克隆两个 skill 仓库
+git clone https://github.com/meisijiya/springboot3-skill.git
+git clone https://github.com/meisijiya/mylangchain4j-skills.git
+
+# 2. 合并到 ~/.agents/skills/（推荐路径）
+mkdir -p ~/.agents/skills/
+
+# springboot3-skill：把整个包作为 1 个主 skill 部署
+mkdir -p ~/.agents/skills/springboot3-vibecoding-developer
+cp springboot3-skill/SKILL.md ~/.agents/skills/springboot3-vibecoding-developer/
+cp -r springboot3-skill/skills ~/.agents/skills/springboot3-vibecoding-developer/
+
+# mylangchain4j-skills：9 个独立 skill 平铺
+cp -r mylangchain4j-skills/.agents/skills/* ~/.agents/skills/
+
+# 3. 验证
+ls ~/.agents/skills/
+# 期望看到：springboot3-vibecoding-developer/ + 9 个 langchain4j-* 子目录
+```
+
+### Step 2：在 AI 工具中触发协同加载（1 分钟）
+
+打开 AI 工具（OpenCode/Claude Code），输入：
+
+```text
+我要做一个 AI 增强的 CRM 系统
+```
+
+主 skill 会自动：
+1. 🚦 判定 🟢 初始化（无 pom.xml）
+2. 📞 调 `springboot3-quickstart` → 生成项目骨架
+3. 👤 "接下来加个客户管理模块" → 🔵 调 `springboot3-crud-gen`
+4. 👤 "加个登录" → 🔐 调 `springboot3-security-jwt`
+5. 👤 "让 AI 能查客户数据" → 触发 mylangchain4j-skills 加载
+   - AI 自动加载 `langchain4j-ai-services`（地基）
+   - AI 自动加载 `langchain4j-tools-and-mcp`（@Tool 调 customerService）
+   - AI 自动加载 `langchain4j-memory-patterns`（@MemoryId 多轮记忆）
+   - AI 自动加载 `langchain4j-concurrency-safety`（虚拟线程）
+6. 👤 "部署到服务器" → 🔴 调 `springboot3-deploy`
+
+### Step 3：填 1 个 API Key（1 分钟）
+
+```bash
+# 编辑 application.yml
+vim src/main/resources/application.yml
+```
+
+```yaml
+langchain4j:
+  open-ai:
+    chat-model:
+      api-key: "${OPENAI_API_KEY:sk-your-key-here}"   # ⚠️ 改这里
+      model-name: gpt-4o-mini
+      base-url: https://api.openai.com/v1
+```
+
+或者用国内模型（OpenAI 兼容模式）：
+
+```yaml
+langchain4j:
+  open-ai:
+    chat-model:
+      api-key: "${DASHSCOPE_API_KEY:sk-your-key-here}"
+      model-name: qwen-turbo
+      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+```
+
+### Step 4：mvn 启动 + Postman 验证（5 分钟）
+
+```bash
+mvn spring-boot:run
+
+# 浏览器访问：
+# http://localhost:8080/actuator/health  → 看到 {"status":"UP"}
+# http://localhost:8080/api/customers      → 看到 CRUD 接口
+# http://localhost:8080/api/auth/login     → 登录拿 JWT
+# http://localhost:8080/api/ai/chat        → AI 客服接口
+```
+
+### Step 5：跟 AI 协作调试 + 部署（20 分钟）
+
+```text
+"启动报 BeanCreationException"  → 🟡 springboot3-debug
+"我的 AI 客服返回乱码"          → 🟡 切换到 mylangchain4j-debug 思维
+"怎么打包 Docker"               → 🔴 springboot3-deploy
+```
+
+---
+
+## ⚠️ 协同使用的 5 大常见坑
+
+| # | 坑 | 现象 | 解决 |
+|---|----|------|------|
+| 1 | **AI 默认用 `ChatModel.chat(String)`** | mylangchain4j 18 条反模式第 1 条 | 主动要求："请用 `@AiService` 接口模式" |
+| 2 | **AI 默认在 Controller 直接 `@Autowired ChatModel`** | 架构层级反模式 | 让 AI 走 AiService → Service → Controller 标准分层 |
+| 3 | **AI 默认推 Redis 做缓存** | springboot3 防错点 7（vibecoding 阶段不需要） | 说"我项目 QPS < 100，不需要 Redis" |
+| 4 | **AI 默认用 `synchronized` 锁** | 虚拟线程 Pin 风险 | 强调"用 ReentrantLock 或 Per-Session 锁" |
+| 5 | **两个 skill 路径冲突** | springboot3 默认放 `~/.config/opencode/`，mylangchain4j 放 `~/.agents/` | 统一放 `~/.agents/skills/`（见 Step 1） |
+
+---
+
+## 🆚 与"只用 springboot3-skill"对比
+
+| 维度 | 单独用 springboot3-skill | 协同用两 skill |
+|------|------------------------|----------------|
+| 业务功能 | ✅ CRUD/Auth/Deploy | ✅ CRUD/Auth/Deploy |
+| AI 能力 | ❌ 完全没有 | ✅ LLM/RAG/Tools/Memory/Agent |
+| 反模式防御 | 10 大防错点 | 10 大防错点 + 18 条反模式 |
+| 适合项目 | 传统管理后台 | AI 增强型应用 |
+| 典型场景 | 学生管理、图书管理 | AI 客服、智能 CRM、知识库 |
+
+---
+
+## 📚 进一步阅读
+
+- mylangchain4j-skills 仓库：https://github.com/meisijiya/mylangchain4j-skills
+- springboot3-skill 仓库：https://github.com/meisijiya/mySpringBoot3-skill
+- LangChain4j 官方文档：https://docs.langchain4j.dev/
+- Spring Boot 3.5.12 官方文档：https://www.spring-doc.cn/spring-boot/3.5.12/index.html
+
+---
+
+> **TODO**（等 2 个调研 subagent 回来后精确化）：
+> 1. LangChain4j 1.15.1 vs Spring Boot 3.5.12 精确兼容矩阵
+> 2. 2-3 个真实"AI 增强 Spring Boot"项目案例（mall-swarm 等是否用了 langchain4j？）
+> 3. 3 个潜在风险点（vector store 协同、虚拟线程 Pin、Token 计费）
+> 4. 完整 `pom.xml` 模板（带精确版本号和 import 顺序）
