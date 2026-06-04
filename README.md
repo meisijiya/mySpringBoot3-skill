@@ -198,7 +198,19 @@ springboot3-skill/
 
 ## 🤝 协同 Skill（与 mylangchain4j-skills 完美互补）
 
+### 📦 独立使用 vs 协同使用
+
+> **重要**：两个 skill **既可独立使用，也可协同使用**——完全由你决定。
+
+| 模式 | 用法 | 适用场景 |
+|------|------|---------|
+| **🟢 独立使用 springboot3-skill** | 只加载本 skill，做传统业务后台（学生/订单/图书/CRM） | 不需要 AI 能力的项目 |
+| **🟢 独立使用 mylangchain4j-skills** | 只加载 LangChain4j skill，做纯 AI 应用 | 已有其他业务框架的项目 |
+| **🟡🟢 协同使用（推荐）** | 两个 skill 同时加载，做"AI 增强业务应用" | AI 客服 / 智能 CRM / RAG 知识库 |
+
 **好消息**：本 Skill 包可与你的另一个 LangChain4j Skill 套件 **mylangchain4j-skills**（[GitHub](https://github.com/meisijiya/mylangchain4j-skills)）**完美协同**！
+
+### 7.5.1 关注点分工
 
 | 关注点 | springboot3-skill（业务骨） | mylangchain4j-skills（AI 魂） |
 |--------|---------------------------|------------------------------|
@@ -217,7 +229,9 @@ springboot3-skill/
 | TDD 流程 | RED-GREEN-REFACTOR ✅ |
 | AI 工具 | OpenCode / Claude Code ✅ |
 
-**典型协同场景**：AI 客服机器人、企业知识库 RAG、AI 增强 CRM、AI Agent 自动化、AI 实时聊天（高并发）。
+### 7.5.2 典型协同场景
+
+AI 客服机器人、企业知识库 RAG、AI 增强 CRM、AI Agent 自动化、AI 实时聊天（高并发）。
 
 📖 详细协同指南（统一 pom.xml 模板、生命周期分析、潜在冲突点）见 [`docs/integration-with-mylangchain4j-skills.md`](docs/integration-with-mylangchain4j-skills.md)。
 
